@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import type { HalalResourcesItem } from "@/lib/store";
 import { ICH, Btn, GoldLabel, Card } from "./ui-primitives";
 
 interface ResourceLink {
@@ -13,7 +14,7 @@ interface ResourceLink {
 }
 
 export default function ResourcesClient() {
-  const [halalResources, setHalalResources] = useState<any>(null);
+  const [halalResources, setHalalResources] = useState<HalalResourcesItem | null>(null);
   const [resourceLinks, setResourceLinks] = useState<ResourceLink[]>([]);
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function ResourcesClient() {
         <div className="arabic-text" style={{ fontSize: "clamp(20px,2.8vw,28px)", color: ICH.primary, marginBottom: 10, direction: "rtl", lineHeight: 1.8, textAlign: "right" }}>
           اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ
         </div>
-        <p style={{ fontSize: 13, color: ICH.textMuted, fontStyle: "italic" }}>"Read in the name of your Lord who created." — Quran 96:1</p>
+        <p style={{ fontSize: 13, color: ICH.textMuted, fontStyle: "italic" }}>&quot;Read in the name of your Lord who created.&quot; — Quran 96:1</p>
       </div>
 
       {/* Local Halal Resources */}

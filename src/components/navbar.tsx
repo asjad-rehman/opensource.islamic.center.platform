@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -59,8 +60,8 @@ export default function Navbar() {
       >
         {/* Logo */}
         <Link href="/" style={{ cursor: "pointer", flexShrink: 0 }} aria-label="Home">
-          <img
-            src="/uploads/logo.png"
+          <Image
+            src="/uploads/logo.png" width={639} height={547} unoptimized
             alt="Islamic Center of Hattiesburg"
             style={{ height: 46, width: "auto", display: "block" }}
           />

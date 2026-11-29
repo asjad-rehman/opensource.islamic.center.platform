@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React from "react";
 import Link from "next/link";
 import { ICH } from "./ui-primitives";
@@ -74,11 +75,12 @@ export default function Footer() {
         >
           {/* Brand */}
           <div>
-            <img
-              src="/uploads/logo.png"
+            <Image
+              src="/uploads/logo.png" width={639} height={547} unoptimized
               alt={shortName}
               style={{
                 height: 52,
+                width: "auto",
                 filter: "brightness(0) invert(1)",
                 marginBottom: 16,
               }}
