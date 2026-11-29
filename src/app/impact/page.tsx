@@ -1,7 +1,8 @@
+import Image from "next/image";
 import React from "react";
 import { Metadata } from "next";
 import { getCachedImpact } from "@/lib/cached-content";
-import { GoldLabel, SectionHead, Card, ScrollReveal } from "@/components/ui-primitives";
+import { GoldLabel, Card, ScrollReveal } from "@/components/ui-primitives";
 import { ICH } from "@/lib/theme";
 
 export const metadata: Metadata = {
@@ -57,10 +58,12 @@ export default async function ImpactPage() {
                   <Card key={item.id} hover className="impact-card" style={{ padding: 0, overflow: "hidden", display: "flex", flexWrap: "wrap", flexDirection: idx % 2 === 0 ? "row" : "row-reverse" }}>
                     {item.image && (
                       <div className="impact-media" style={{ flex: "1 1 300px", minHeight: 240, position: "relative", background: ICH.bgCard2 }}>
-                        <img
+                        <Image
                           src={item.image}
+                          fill
+                          unoptimized
                           alt={item.title}
-                          style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }}
+                          style={{ objectFit: "cover" }}
                         />
                       </div>
                     )}

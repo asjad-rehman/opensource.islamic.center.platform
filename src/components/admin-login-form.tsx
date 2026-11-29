@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ICH, Btn } from "./ui-primitives";
@@ -56,7 +57,7 @@ export default function AdminLoginForm() {
   return (
     <div style={{ background: "#fff", border: `1px solid ${ICH.border}`, borderRadius: 8, padding: "40px 36px" }}>
       <div style={{ textAlign: "center", marginBottom: 28 }}>
-        <img src="/uploads/logo.png" alt="ICH" style={{ height: 48, marginBottom: 16, marginLeft: "auto", marginRight: "auto" }} />
+        <Image src="/uploads/logo.png" width={639} height={547} unoptimized alt="ICH" style={{ height: 48, width: "auto", marginBottom: 16, marginLeft: "auto", marginRight: "auto" }} />
         <h1 style={{ fontFamily: "Cormorant Garamond,serif", fontSize: 26, fontWeight: 600 }}>Admin Login</h1>
         <p style={{ fontSize: 13, color: ICH.textMuted, marginTop: 4 }}>Restricted access — ICH staff only</p>
       </div>
