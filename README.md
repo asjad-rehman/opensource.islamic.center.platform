@@ -350,3 +350,19 @@ reusable template for other masajid. Contributions and forks are welcome.
 ## Deployment and contribution notes
 
 Use the committed lockfile with `npm ci`, then run `npm run lint` and `npm run build`. Start from [the environment template](.env.example) and use independent credentials for every deployment. Do not expose a development server publicly. On ephemeral hosts, configure durable storage before testing administrative writes. Use a staging deployment with synthetic content to verify persistence after a restart, prayer settings and the display route. This repository has no published license file. Contact the maintainer before redistribution or reuse. For contributions, open a focused pull request and describe the configuration and checks used.
+
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+    Admin["Administrative editor"] --> Routes["Next.js application"]
+    Routes --> Storage["Content storage adapter"]
+    Storage --> Redis["Redis or KV"]
+    Storage --> GitHub["GitHub-backed storage"]
+    Routes --> Display["Community website and display"]
+    Prayer["Prayer configuration and calculation"] --> Display
+```
+
+## Verified local build
+
+At revision `82a4df7` with Node.js 24, dependency installation with `npm ci --ignore-scripts`, the production build, and TypeScript checking completed. ESLint reported 10 errors and seven warnings. A production dependency audit reported six affected packages. Review the lockfile and run the audit again before deploying. This build used no remote storage credentials. For a visual walkthrough, use the [public site](https://www.ichattiesburg.org/) and its [full-screen display](https://www.ichattiesburg.org/display).
