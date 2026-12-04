@@ -68,7 +68,7 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "ichattiesburg-site",          "X-GitHub-Api-Version": "2022-11-28",
         },
         cache: "no-store",
       });
@@ -82,6 +82,7 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
         }
         return parsed;
       }
+      console.warn(`[remote-storage] GitHub API read returned ${res.status} for ${name}`);
     } catch (e) {
       console.warn(`[remote-storage] GitHub API read failed for ${name}:`, e);
     }
@@ -154,7 +155,7 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "ichattiesburg-site",      "X-GitHub-Api-Version": "2022-11-28",
     };
 
     try {
@@ -230,7 +231,7 @@ export async function remoteWriteFile(name: string, contentB64: string): Promise
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
-      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "ichattiesburg-site",      "X-GitHub-Api-Version": "2022-11-28",
     };
 
     try {
@@ -281,7 +282,7 @@ export async function remoteReadFile(name: string): Promise<Buffer | null> {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         Accept: "application/vnd.github.raw+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "ichattiesburg-site",        "X-GitHub-Api-Version": "2022-11-28",
       },
       cache: "no-store",
     });
