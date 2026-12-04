@@ -19,7 +19,7 @@ function getRedis(): Redis | null {
 
 // The repository that stores site content. Override these when running a fork.
 const GH_OWNER = process.env.CONTENT_REPO_OWNER || "asjad-rehman";
-const GH_REPO = process.env.CONTENT_REPO_NAME || "ichattiesburg";
+const GH_REPO = process.env.CONTENT_REPO_NAME || "opensource.islamic.center.platform";
 const GH_BRANCH = process.env.CONTENT_REPO_BRANCH || "main";
 
 // Support common naming conventions for the GitHub token
@@ -62,12 +62,13 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
   // CDN-cached file right after an admin edit. Backfill Redis on the way out.
   const token = getGitHubToken();
   if (token) {
-    const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/public/${name}.json`;
+    const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/public/${name}.json?ref=${encodeURIComponent(GH_BRANCH)}`;
     try {
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json",
+          "User-Agent": "ichattiesburg-site",
           "X-GitHub-Api-Version": "2022-11-28",
         },
         cache: "no-store",
@@ -82,6 +83,7 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
         }
         return parsed;
       }
+      console.warn(`[remote-storage] GitHub API read returned ${res.status} for ${name}`);
     } catch (e) {
       console.warn(`[remote-storage] GitHub API read failed for ${name}:`, e);
     }
@@ -154,11 +156,12 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
+      "User-Agent": "ichattiesburg-site",
       "X-GitHub-Api-Version": "2022-11-28",
     };
 
     try {
-      const shaRes = await fetch(url, { headers, cache: "no-store" });
+      const shaRes = await fetch(`${url}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers, cache: "no-store" });
       let sha: string | undefined;
       if (shaRes.ok) {
         const body = await shaRes.json() as { sha: string };
@@ -230,6 +233,7 @@ export async function remoteWriteFile(name: string, contentB64: string): Promise
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "Content-Type": "application/json",
+      "User-Agent": "ichattiesburg-site",
       "X-GitHub-Api-Version": "2022-11-28",
     };
 
@@ -281,6 +285,7 @@ export async function remoteReadFile(name: string): Promise<Buffer | null> {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         Accept: "application/vnd.github.raw+json",
+        "User-Agent": "ichattiesburg-site",
         "X-GitHub-Api-Version": "2022-11-28",
       },
       cache: "no-store",
