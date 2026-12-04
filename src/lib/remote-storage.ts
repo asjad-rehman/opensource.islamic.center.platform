@@ -62,7 +62,7 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
   // CDN-cached file right after an admin edit. Backfill Redis on the way out.
   const token = getGitHubToken();
   if (token) {
-    const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/public/${name}.json`;
+    const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/public/${name}.json?ref=${encodeURIComponent(GH_BRANCH)}`;
     try {
       const res = await fetch(url, {
         headers: {
@@ -161,7 +161,7 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
     };
 
     try {
-      const shaRes = await fetch(url, { headers, cache: "no-store" });
+      const shaRes = await fetch(`${url}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers, cache: "no-store" });
       let sha: string | undefined;
       if (shaRes.ok) {
         const body = await shaRes.json() as { sha: string };
