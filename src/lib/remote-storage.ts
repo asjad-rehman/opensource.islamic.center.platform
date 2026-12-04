@@ -19,7 +19,7 @@ function getRedis(): Redis | null {
 
 // The repository that stores site content. Override these when running a fork.
 const GH_OWNER = process.env.CONTENT_REPO_OWNER || "asjad-rehman";
-const GH_REPO = process.env.CONTENT_REPO_NAME || "ichattiesburg";
+const GH_REPO = process.env.CONTENT_REPO_NAME || "opensource.islamic.center.platform";
 const GH_BRANCH = process.env.CONTENT_REPO_BRANCH || "main";
 
 // Support common naming conventions for the GitHub token
