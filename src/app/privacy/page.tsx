@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
               <li>To respond to your inquiries or support requests.</li>
               <li>To process your donations securely and send you receipts for tax purposes.</li>
               <li>To send you updates about upcoming events, programs, and important announcements at the masjid (only if you have opted in).</li>
-              <li>To improve our website's functionality and user experience.</li>
+              <li>To improve our website&apos;s functionality and user experience.</li>
             </ul>
           </div>
 
@@ -125,7 +125,7 @@ export default function PrivacyPolicyPage() {
               6. Changes to This Privacy Policy
             </h2>
             <p>
-              We may update our Privacy Policy from time to time. Any changes will be posted on this page with an updated "Last Updated" date. We encourage you to review this policy periodically.
+              We may update our Privacy Policy from time to time. Any changes will be posted on this page with an updated &quot;Last Updated&quot; date. We encourage you to review this policy periodically.
             </p>
           </div>
 

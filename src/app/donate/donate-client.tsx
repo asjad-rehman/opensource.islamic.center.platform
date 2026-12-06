@@ -20,7 +20,7 @@ export default function DonateClient({ zeffyOneTimeId, zeffyMonthlyId, oakGroveU
         <div className="arabic-text" style={{ fontSize: 22, color: ICH.primary, marginBottom: 8, direction: "rtl", lineHeight: 1.9, textAlign: "right" }}>
           مَّن ذَا الَّذِي يُقْرِضُ اللَّهَ قَرْضًا حَسَنًا
         </div>
-        <p style={{ fontSize: 13, color: ICH.textMuted, fontStyle: "italic", marginBottom: 16 }}>"Who is it that would loan Allah a goodly loan?" — Quran 2:245</p>
+        <p style={{ fontSize: 13, color: ICH.textMuted, fontStyle: "italic", marginBottom: 16 }}>&quot;Who is it that would loan Allah a goodly loan?&quot; — Quran 2:245</p>
         <p style={{ fontSize: 15, color: ICH.textMuted, lineHeight: 1.75 }}>Your generosity supports our daily operations, new masjid project, Islamic education, and community programs. 100% of donations go directly to ICH.</p>
       </div>
 

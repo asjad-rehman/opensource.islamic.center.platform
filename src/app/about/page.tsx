@@ -45,7 +45,7 @@ export default async function AboutPage() {
                   وَاللَّهُ يَدْعُو إِلَىٰ دَارِ السَّلَامِ
                 </div>
                 <p style={{ fontSize: 13, color: ICH.textMuted, fontStyle: "italic", textAlign: "right", marginBottom: 24 }}>
-                  "And Allah invites to the Home of Peace" — Surah Yunus, Verse 25
+                  &quot;And Allah invites to the Home of Peace&quot; — Surah Yunus, Verse 25
                 </p>
                 <h2 style={{ fontFamily: "Cormorant Garamond,serif", fontSize: 28, fontWeight: 600, marginBottom: 12 }}>Our Mission</h2>
                 <p style={{ fontSize: 15, color: ICH.textMuted, lineHeight: 1.8 }}>

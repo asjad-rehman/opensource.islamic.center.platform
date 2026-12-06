@@ -57,6 +57,8 @@ function Dashboard({ user }: { user: AdminUser }) {
   const logout = async () => {
     if (hasUnsaved() && !window.confirm("You have unsaved changes. Log out anyway?")) return;
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+    // A full navigation discards the previous authenticated client state.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/admin/login";
   };
 

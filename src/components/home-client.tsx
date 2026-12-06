@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useLocalPrayerTimes } from "@/lib/use-local-prayer-times";
 import React, { useState, useEffect } from "react";
 import { ICH, Btn, GoldLabel, SectionHead, ScrollReveal } from "./ui-primitives";
@@ -123,6 +124,17 @@ interface PrayerData {
   display: string;
 }
 
+function parseDisplay(s: string) {
+  const clean = s.replace(/\s?(AM|PM)/i, "").trim();
+  const [h, m] = clean.split(":").map(Number);
+  const isPM = /PM/i.test(s);
+  const isAM = /AM/i.test(s);
+  let hour = h || 0;
+  if (isPM && hour < 12) hour += 12;
+  if (isAM && hour === 12) hour = 0;
+  return { h: hour, m: m || 0 };
+}
+
 function usePrayerCountdown(prayers: PrayerData[]) {
   const [state, setState] = useState({
     countdown: "--:--:--",
@@ -186,32 +198,19 @@ export default function HomeClient({ prayerTimes: initialPrayerTimes, jamaatTime
   // jamaatTimes are 24h "HH:MM" strings from storage
   // For countdown we need numeric h/m from the ADHAN times (prayerTimes)
   // prayerTimes come pre-formatted as "HH:MM AM/PM" – parse them back to 24h for countdown
-  const parseDisplay = (s: string) => {
-    const clean = s.replace(/\s?(AM|PM)/i, "").trim();
-    const [h, m] = clean.split(":").map(Number);
-    const isPM = /PM/i.test(s);
-    const isAM = /AM/i.test(s);
-    let hour = h || 0;
-    if (isPM && hour < 12) hour += 12;
-    if (isAM && hour === 12) hour = 0;
-    return { h: hour, m: m || 0 };
-  };
-
-  const f = parseDisplay(prayerTimes.fajr);
-  const s = parseDisplay(prayerTimes.sunrise);
-  const d = parseDisplay(prayerTimes.dhuhr);
-  const a = parseDisplay(prayerTimes.asr);
-  const mg = parseDisplay(prayerTimes.maghrib);
-  const i = parseDisplay(prayerTimes.isha);
-
-  const prayersAll: PrayerData[] = React.useMemo(() => [
-    { name: "Fajr",    key: "fajr",    h: f.h,  m: f.m,  display: prayerTimes.fajr },
-    { name: "Sunrise", key: "sunrise", h: s.h,  m: s.m,  display: prayerTimes.sunrise },
-    { name: "Dhuhr",   key: "dhuhr",   h: d.h,  m: d.m,  display: prayerTimes.dhuhr },
-    { name: "Asr",     key: "asr",     h: a.h,  m: a.m,  display: prayerTimes.asr },
-    { name: "Maghrib", key: "maghrib", h: mg.h, m: mg.m, display: prayerTimes.maghrib },
-    { name: "Isha",    key: "isha",    h: i.h,  m: i.m,  display: prayerTimes.isha },
-  ], [prayerTimes]);
+  const prayersAll: PrayerData[] = React.useMemo(() => ([
+    ["Fajr", "fajr"],
+    ["Sunrise", "sunrise"],
+    ["Dhuhr", "dhuhr"],
+    ["Asr", "asr"],
+    ["Maghrib", "maghrib"],
+    ["Isha", "isha"],
+  ] as const).map(([name, key]) => ({
+    name,
+    key,
+    ...parseDisplay(prayerTimes[key]),
+    display: prayerTimes[key],
+  })), [prayerTimes]);
 
   // Jamaat (Iqama) times formatted to 12h
   const jamaatDisplay: Record<string, string> = React.useMemo(() => ({
@@ -349,7 +348,7 @@ export default function HomeClient({ prayerTimes: initialPrayerTimes, jamaatTime
               overflow: "hidden",
               boxShadow: "0 20px 40px rgba(10,50,65,0.15)"
             }}>
-              <img src="/ich.jpeg" alt="Islamic Center of Hattiesburg" style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }} />
+              <Image src="/ich.jpeg" fill unoptimized alt="Islamic Center of Hattiesburg" style={{ objectFit: "cover" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(6,18,23,0.85) 0%, rgba(6,18,23,0.3) 50%, rgba(6,18,23,0.1) 100%)" }} />
               <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
                 <span className="arabic-text" style={{ color: "#fff", fontSize: "clamp(28px, 4vw, 36px)", fontWeight: 600, textAlign: "center", textShadow: "0 2px 12px rgba(0,0,0,0.6)", marginTop: "auto", marginBottom: 30 }}>إِنَّمَا يَعْمُرُ مَسَاجِدَ اللَّهِ</span>
