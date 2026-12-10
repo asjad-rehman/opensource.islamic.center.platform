@@ -1,0 +1,131 @@
+.page {
+  background: #f8f6f0;
+  color: #15342e;
+  min-height: 75vh;
+}
+
+.hero {
+  background: #07332e;
+  color: #fff9e9;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  background: linear-gradient(95deg, #082a24 10%, #082a24e8 45%, #082a24a0 100%);
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: -1;
+}
+
+.photo {
+  object-fit: cover;
+  object-position: center 45%;
+  z-index: -2;
+}
+
+.heroContent {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: clamp(56px, 9vw, 108px) 24px;
+}
+
+.eyebrow, .location {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.eyebrow {
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.hero .eyebrow { color: #f4d798; }
+
+.hero h1, .booking h2, .card h3 {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-weight: 700;
+  line-height: .98;
+}
+
+.hero h1 { font-size: clamp(3.35rem, 8vw, 7.25rem); margin: 20px 0; }
+.heroContent > p:not(.eyebrow) { max-width: 480px; line-height: 1.65; }
+.location { margin-top: 24px; color: #f4d798; font-size: .9rem; }
+
+.booking {
+  max-width: 1180px;
+  margin: auto;
+  padding: clamp(34px, 6vw, 72px) 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+  align-items: start;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.booking h2 { font-size: clamp(2.4rem, 5vw, 3.8rem); margin: 10px 0 24px; }
+.booking a { text-decoration: underline; }
+.calendar { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; }
+.calendar button {
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  border: 1px solid #c2d1c8;
+  background: #fffdf7;
+  padding: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.calendar button:hover:not(:disabled) { border-color: #266b52; }
+.calendar button[aria-pressed="true"] { background: #174d3b; color: #fff; border-color: #174d3b; }
+.calendar button:disabled:not([aria-pressed="true"]) { background: #edece5; color: #4e6059; cursor: default; }
+.calendar span { font-size: .79rem; }
+
+.card {
+  background: #fffdf7;
+  border: 1px solid #deded0;
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 30px);
+  box-shadow: 0 12px 35px #17392e0c;
+}
+
+.card h3 { font-size: 2.1rem; margin-bottom: 10px; }
+.card p { color: #3d574d; line-height: 1.55; }
+.card fieldset { display: grid; gap: 14px; margin-top: 16px; min-width: 0; padding: 0; border: 0; }
+.card label { display: grid; gap: 6px; font-size: .88rem; font-weight: 650; }
+.card input, .card select {
+  background: #fff;
+  border: 1px solid #aabfb5;
+  border-radius: 7px;
+  color: inherit;
+  min-height: 44px;
+  width: 100%;
+  padding: 7px 10px;
+}
+.card small { color: #3d574d; line-height: 1.55; }
+.submit, .secondary {
+  border-radius: 7px;
+  background: #174d3b;
+  color: #fff;
+  min-height: 44px;
+  padding: 10px 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.secondary { margin-top: 15px; }
+.card button:disabled { background: #546d62; cursor: default; }
+.card .error { color: #8b2020; margin-top: 12px; }
+.calendar button:focus-visible, .card :is(button, input, select):focus-visible { outline: 3px solid #947022; outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .booking { grid-template-columns: minmax(0, 1fr); }
+  .calendar { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
+}

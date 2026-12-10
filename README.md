@@ -346,3 +346,23 @@ Built and maintained by **Muhammad Asjad Rehman Hashmi** —
 
 Originally developed for the Islamic Center of Hattiesburg and released as a
 reusable template for other masajid. Contributions and forks are welcome.
+
+## Ramadan iftar sponsorship
+
+Open `/admin?tab=ramadan` to choose the first iftar date, number of consecutive
+evenings, and sponsorship spots per evening. Enable **Accept public bookings**
+and save when the dates are confirmed. Staff can view name and email or phone,
+and cancel reservations to release spots. Canceling also removes the sponsor's
+name and contact details from the record.
+
+The public `/ramadan` page shows only date and remaining capacity. Sponsors can
+reserve several spots for one evening and can book again for other evenings.
+The signup reserves food sponsorship spots. It does not process payments.
+
+Production needs the existing Upstash Redis or Vercel KV REST credentials, or
+a dedicated Upstash database via `RAMADAN_REDIS_REST_URL` and
+`RAMADAN_REDIS_REST_TOKEN`. Use a separate database for previews. A Redis
+transaction checks capacity and stores the reservation together, with a
+request ID to protect against duplicate submissions on retry. Bookings stay in
+Redis and are never committed to GitHub. GitHub Actions are not involved in
+the signup. Configure backups at the Redis provider before opening bookings.

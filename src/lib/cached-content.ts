@@ -1,13 +1,17 @@
 import { unstable_cache } from "next/cache";
+import { getJamaatTimes } from "@/lib/jamaat";
 import { fetchPrayerTimes } from "@/lib/prayer-times";
 import { store } from "@/lib/store";
 
-// Time-dependent prayer calculations use a 12-hour refresh. Editable
-// content is invalidated after a successful save, with periodic refreshes as a fallback.
-export const getCachedPrayerTimes = unstable_cache(fetchPrayerTimes, ["prayer-times"], {
+// Cache the staff-published schedule independently of the current local date.
+export const getCachedJamaat = unstable_cache(() => getJamaatTimes(true), ["jamaat"], {
   revalidate: 43200,
   tags: ["ich:jamaat"],
 });
+
+export async function getCachedPrayerTimes() {
+  return fetchPrayerTimes(await getCachedJamaat());
+}
 
 export const getCachedSettings = unstable_cache(() => store.getSettings(true), ["site-settings"], {
   revalidate: 43200, tags: ["ich:settings"],

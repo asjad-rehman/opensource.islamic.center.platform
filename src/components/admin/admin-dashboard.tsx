@@ -13,12 +13,14 @@ import BoardTab from "./board-tab";
 import ResourcesTab from "./resources-tab";
 import ImpactTab from "./impact-tab";
 import ProgramsTab from "./programs-tab";
+import RamadanTab from "./ramadan-tab";
 import SettingsTab from "./settings-tab";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "prayer", label: "Prayer Times", icon: Clock },
   { key: "announcements", label: "Announcements", icon: Bell },
+  { key: "ramadan", label: "Ramadan Iftar", icon: UtensilsCrossed },
   { key: "events", label: "Events", icon: Calendar },
   { key: "programs", label: "Programs", icon: BookOpen },
   { key: "board", label: "Board", icon: Users },
@@ -99,6 +101,7 @@ function Dashboard({ user }: { user: AdminUser }) {
       {tab === "overview" && <OverviewTab go={go} />}
       {tab === "prayer" && <PrayerTab />}
       {tab === "announcements" && <AnnouncementsTab />}
+      {tab === "ramadan" && <RamadanTab />}
       {tab === "events" && <EventsTab />}
       {tab === "programs" && <ProgramsTab />}
       {tab === "board" && <BoardTab />}

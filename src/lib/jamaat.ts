@@ -67,8 +67,8 @@ export async function saveJamaatTimes(data: JamaatTimes): Promise<void> {
   if (!isValidJamaatTimes(data)) throw new Error("Invalid jamaat payload");
   const payload: JamaatTimes = { ...data, updatedAt: new Date().toISOString() };
 
-  // Update the cache optimistically, then persist.
+  await remoteWrite<JamaatTimes>("jamaat", payload);
+  // Expose the new schedule only after the write succeeds.
   _mem = payload;
   _memExpiry = Date.now() + 10000;
-  await remoteWrite<JamaatTimes>("jamaat", payload);
 }
