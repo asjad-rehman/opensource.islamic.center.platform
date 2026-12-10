@@ -1,4 +1,4 @@
-import { getJamaatTimes, type JamaatTimes } from "@/lib/jamaat";
+import type { JamaatTimes } from "@/lib/jamaat";
 import { calculatePrayerTimes } from "@/lib/prayer-calculation";
 
 export interface PrayerTimes {
@@ -24,17 +24,15 @@ export interface MasjidTimes {
   lastUpdated: string;
 }
 
-export async function fetchPrayerTimes(): Promise<MasjidTimes> {
+export function fetchPrayerTimes(jamaat: JamaatTimes): MasjidTimes {
   const now = new Date();
 
   const prayerTimes = calculatePrayerTimes(now);
-  const jamaat = await getJamaatTimes();
 
   const j1 = jamaat.jummah[0] ?? { khutbah: "12:45", salah: "13:15" };
-  const j2 = jamaat.jummah[1];
   const jumuah: JumuahSchedule = {
     khutbah: j1.khutbah,
-    salah:   j2 ? j2.salah : j1.salah,
+    salah:   j1.salah,
     speaker: "Imam",
     topic:   "TBA",
   };

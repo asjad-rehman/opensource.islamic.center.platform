@@ -111,24 +111,26 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
 /**
  * Writes data to every configured backend:
  * 1. Redis / KV (if available) — durable, shared across serverless instances
- * 2. Local /tmp/<key>.json — best-effort, per-instance only
- * 3. GitHub API (if token available) — durable, shared
+ * 2. GitHub API (if token available) — durable, shared
+ * 3. Local /tmp/<key>.json — development fallback
  *
  * A "durable" backend is Redis/KV or GitHub. The write throws only when at
  * least one durable backend was configured and *every* configured durable
- * backend failed — so, e.g., a stale GitHub token no longer breaks saves once
- * Redis/KV is working. When no durable backend is configured at all, the write
- * falls back to /tmp only (dev/local mode) and resolves without error.
+ * backend failed. Production requires at least one durable backend.
  */
 export async function remoteWrite<T>(name: string, data: T): Promise<void> {
   const tmpPath = `/tmp/ichattiesburg-${name}.json`;
 
+  const redis = getRedis();
+  const token = getGitHubToken();
+  if (process.env.NODE_ENV === "production" && !redis && !token) {
+    throw new Error("Durable content storage is not configured.");
+  }
   let durableConfigured = false;
   let durableOk = false;
   let lastDurableError: unknown = null;
 
   // 1. Write to Redis / KV
-  const redis = getRedis();
   if (redis) {
     durableConfigured = true;
     try {
@@ -140,15 +142,7 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
     }
   }
 
-  // 2. Write to /tmp (best-effort, not counted as durable)
-  try {
-    writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf-8");
-  } catch (e) {
-    console.warn(`[remote-storage] /tmp write failed for ${name}:`, e);
-  }
-
-  // 3. Commit to GitHub
-  const token = getGitHubToken();
+  // 2. Commit to GitHub
   if (token) {
     durableConfigured = true;
     const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/public/${name}.json`;
@@ -196,6 +190,9 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
     throw lastDurableError instanceof Error
       ? lastDurableError
       : new Error(`Failed to persist ${name}`);
+  }
+  if (!durableConfigured) {
+    writeFileSync(tmpPath, JSON.stringify(data, null, 2), "utf-8");
   }
   // Expire only this document's cached dependants after persistence completes.
   // A failed save never evicts the last confirmed public content.

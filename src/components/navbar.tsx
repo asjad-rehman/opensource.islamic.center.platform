@@ -19,6 +19,7 @@ export default function Navbar() {
   const links = [
     { id: "/", label: "Home" },
     { id: "/prayer-times", label: "Prayer Times" },
+    { id: "/ramadan", label: "Ramadan" },
     { id: "/events", label: "Events" },
     { id: "/about", label: "About" },
     { id: "/impact", label: "Our Impact" },

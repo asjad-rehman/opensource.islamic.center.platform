@@ -74,6 +74,7 @@ export default function PrivacyPolicyPage() {
             <ul style={{ paddingLeft: 24, display: "flex", flexDirection: "column", gap: 8, color: ICH.textMuted }}>
               <li><strong>Contact Us:</strong> If you fill out our contact form, we collect your name, email address, phone number, and message.</li>
               <li><strong>Make a Donation:</strong> When you donate online, we collect information necessary to process your transaction (e.g., name, billing details). We use secure third-party payment processors (such as Stripe) and do not store your full credit card information on our servers.</li>
+              <li><strong>Sponsor an Iftar:</strong> We collect your name, email address or phone number, and reservation details so ICH staff can coordinate your sponsorship.</li>
               <li><strong>Sign Up for Updates:</strong> If you subscribe to our newsletter or announcements, we collect your email address.</li>
             </ul>
           </div>

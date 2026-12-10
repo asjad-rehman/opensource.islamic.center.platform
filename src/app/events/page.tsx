@@ -1,9 +1,9 @@
 import React from "react";
 import { Metadata } from "next";
-import { getCachedEvents } from "@/lib/cached-content";
+import { getCachedEvents, getCachedJamaat } from "@/lib/cached-content";
 import EventsClient, { EventItem } from "@/components/events-client";
 import { parseLocalDate } from "@/lib/utils";
-import { todayInMasjidTZ } from "@/lib/time";
+import { addDays, fmt12From24, todayInMasjidTZ } from "@/lib/time";
 import { masjid } from "@/config/masjid";
 
 export const metadata: Metadata = {
@@ -11,11 +11,12 @@ export const metadata: Metadata = {
   description: "Upcoming events at the Islamic Center of Hattiesburg including Jumuah, Eid prayers, halaqas, and community programs.",
 };
 
-export const revalidate = 43200;
+export const dynamic = "force-dynamic";
 
 async function getEvents(): Promise<EventItem[]> {
-  const rawEvents = await getCachedEvents();
-  const events = rawEvents.map(e => ({ ...e })); // Deep copy to avoid mutating store on render
+  const [rawEvents, jamaat] = await Promise.all([getCachedEvents(), getCachedJamaat()]);
+  const events: EventItem[] = rawEvents.filter(e => !(e.recurring && e.category === "jumuah"))
+    .map(e => ({ ...e }));
   // "Today" in Hattiesburg, not the server's UTC clock — otherwise today's
   // events disappear at 7pm Central.
   const today = todayInMasjidTZ(new Date(), masjid.timezone);
@@ -33,6 +34,20 @@ async function getEvents(): Promise<EventItem[]> {
       e.date = `${yyyy}-${mm}-${dd}`;
     }
   }
+
+  const friday = addDays(today, (5 - today.getDay() + 7) % 7);
+  const date = `${friday.getFullYear()}-${String(friday.getMonth() + 1).padStart(2, "0")}-${String(friday.getDate()).padStart(2, "0")}`;
+  jamaat.jummah.forEach((slot, index) => events.push({
+    id: `weekly-jumuah-${index}`,
+    title: `Jumuah ${index + 1}`,
+    description: `Khutbah at ${fmt12From24(slot.khutbah)}. Salah at ${fmt12From24(slot.salah)}.`,
+    date,
+    time: slot.khutbah,
+    location: masjid.name,
+    category: "jumuah",
+    featured: true,
+    recurring: true,
+  }));
 
   // Sort events by date
   events.sort((a, b) => parseLocalDate(a.date).getTime() - parseLocalDate(b.date).getTime());
