@@ -1,3 +1,4 @@
+import { cloudflareStorage } from "./cloudflare-storage";
 import { Redis } from "@upstash/redis";
 
 // Fixed-window rate limiter. Uses Redis/KV when configured so the limit holds
@@ -9,6 +10,8 @@ const redis = redisUrl && redisToken ? new Redis({ url: redisUrl, token: redisTo
 const memory = new Map<string, { count: number; resetAt: number }>();
 
 export async function rateLimit(key: string, limit: number, windowSec: number): Promise<{ ok: boolean; retryAfter: number }> {
+  const env = cloudflareStorage();
+  if (env) return env.RATE_WINDOWS.getByName(key).take(limit, windowSec);
   const fullKey = `ichattiesburg:ratelimit:${key}`;
   if (redis) {
     try {
@@ -35,6 +38,8 @@ export async function rateLimit(key: string, limit: number, windowSec: number): 
 }
 
 export async function resetRateLimit(key: string) {
+  const env = cloudflareStorage();
+  if (env) return env.RATE_WINDOWS.getByName(key).reset();
   const fullKey = `ichattiesburg:ratelimit:${key}`;
   memory.delete(fullKey);
   if (redis) await redis.del(fullKey).catch(() => {});

@@ -1,7 +1,19 @@
+import announcements from "../../public/announcements.json";
+import board from "../../public/board.json";
+import events from "../../public/events.json";
+import halal_resources from "../../public/halal_resources.json";
+import impact from "../../public/impact.json";
+import jamaat from "../../public/jamaat.json";
+import programs from "../../public/programs.json";
+import resource_links from "../../public/resource_links.json";
+import settings from "../../public/settings.json";
+import { cloudflareStorage } from "./cloudflare-storage";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
 import { Redis } from "@upstash/redis";
 import { revalidateTag } from "next/cache";
+
+const seeds: Record<string, unknown> = { announcements, board, events, halal_resources, impact, jamaat, programs, resource_links, settings };
 
 // Initialize Redis if credentials are in env (supports Upstash and Vercel KV env vars)
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
@@ -44,6 +56,12 @@ if (typeof window === "undefined") {
  * 5. Fallback seed
  */
 export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
+  const env = cloudflareStorage();
+  if (env) {
+    const object = await env.SITE_CONTENT.get(`content/${name}.json`);
+    if (object) return object.json<T>();
+    return (seeds[name] as T | undefined) ?? fallback;
+  }
   const tmpPath = `/tmp/ichattiesburg-${name}.json`;
   const bundlePath = join(process.cwd(), "public", `${name}.json`);
 
@@ -119,6 +137,12 @@ export async function remoteRead<T>(name: string, fallback: T): Promise<T> {
  * backend failed. Production requires at least one durable backend.
  */
 export async function remoteWrite<T>(name: string, data: T): Promise<void> {
+  const env = cloudflareStorage();
+  if (env) {
+    await env.SITE_CONTENT.put(`content/${name}.json`, JSON.stringify(data));
+    revalidateTag(`ich:${name}`, { expire: 0 });
+    return;
+  }
   const tmpPath = `/tmp/ichattiesburg-${name}.json`;
 
   const redis = getRedis();
@@ -205,6 +229,11 @@ export async function remoteWrite<T>(name: string, data: T): Promise<void> {
  * 2. GitHub API (public/uploads/<name>)
  */
 export async function remoteWriteFile(name: string, contentB64: string): Promise<void> {
+  const env = cloudflareStorage();
+  if (env) {
+    await env.SITE_CONTENT.put(`uploads/${name}`, Buffer.from(contentB64, "base64"));
+    return;
+  }
   const tmpPath = `/tmp/ichattiesburg-${name.replace(/\//g, "-")}`;
 
   // Try /tmp write
@@ -270,6 +299,11 @@ export async function remoteWriteFile(name: string, contentB64: string): Promise
  * after the last deploy). Checks this instance's /tmp copy, then GitHub.
  */
 export async function remoteReadFile(name: string): Promise<Buffer | null> {
+  const env = cloudflareStorage();
+  if (env) {
+    const object = await env.SITE_CONTENT.get(`uploads/${name}`);
+    return object ? Buffer.from(await object.arrayBuffer()) : null;
+  }
   const tmpPath = `/tmp/ichattiesburg-${name.replace(/\//g, "-")}`;
   try {
     if (existsSync(tmpPath)) return readFileSync(tmpPath);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { formatIftarDate, type IftarBooking, type RamadanSchedule } from "@/lib/ramadan";
+import { formatIftarDate, iftarDates, type IftarBooking, type RamadanSchedule } from "@/lib/ramadan";
 
 const emptySchedule: RamadanSchedule = { start: "", nights: 30, capacity: 3, open: false };
 const endpoint = "/api/admin/ramadan";
@@ -19,6 +19,16 @@ async function fetchRamadanAdmin(): Promise<{
 export default function RamadanTab() {
   const [schedule, setSchedule] = useState(emptySchedule);
   const [bookings, setBookings] = useState<IftarBooking[]>([]);
+  const [published, setPublished] = useState<RamadanSchedule>();
+  const [evening, setEvening] = useState("");
+  const nights = published ? iftarDates(published) : [];
+  const dates = [...new Set([...nights, ...bookings.map(booking => booking.date)])].sort();
+  const spotsByDate = new Map<string, number>();
+  for (const booking of bookings) {
+    spotsByDate.set(booking.date, (spotsByDate.get(booking.date) ?? 0) + booking.spots);
+  }
+  const selected = dates.includes(evening) ? evening : "";
+  const roster = selected ? bookings.filter(booking => booking.date === selected) : bookings;
   const [configured, setConfigured] = useState(false);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
@@ -26,6 +36,7 @@ export default function RamadanTab() {
 
   const apply = useCallback((data: Awaited<ReturnType<typeof fetchRamadanAdmin>>) => {
     setConfigured(data.configured);
+    setPublished(data.schedule);
     setSchedule(data.schedule ?? emptySchedule);
     setBookings(data.bookings);
   }, []);
@@ -70,7 +81,7 @@ export default function RamadanTab() {
         <h2 className="text-2xl font-semibold">Ramadan iftar sponsorship</h2>
         <Link className="underline" href="/ramadan">View public signup</Link>
       </div>
-      {!configured && !busy && !error && <p className="mb-4">Connect durable Redis storage to configure and publish the signup.</p>}
+      {!configured && !busy && !error && <p className="mb-4">Connect the Cloudflare Ramadan reservations binding to configure and publish the signup.</p>}
       <form onSubmit={save}>
         <fieldset disabled={busy || !configured} className="grid max-w-3xl gap-4 sm:grid-cols-3">
           <label className="grid gap-1">First iftar date
@@ -95,15 +106,29 @@ export default function RamadanTab() {
       </form>
       {message && <p className="mt-4" role="status">{message}</p>}
       {error && <p className="mt-4 text-red-800" role="alert">{error}</p>}
-      <h3 className="mb-3 mt-8 text-xl font-semibold">Reservations ({bookings.length})</h3>
-      {bookings.length ? (
+      <h3 className="mb-3 mt-8 text-xl font-semibold">Reservations ({roster.length})</h3>
+      {dates.length > 0 && (
+        <label className="mb-4 grid max-w-md gap-1">Iftar evening
+          <select className="rounded border border-slate-400 p-2" value={selected}
+            onChange={event => setEvening(event.target.value)}>
+            <option value="">All evenings</option>
+            {dates.map(date => {
+              const reserved = spotsByDate.get(date) ?? 0;
+              const capacity = published && nights.includes(date)
+                ? ` · ${Math.max(0, published.capacity - reserved)} unreserved` : "";
+              return <option key={date} value={date}>{formatIftarDate(date)}, {date.slice(0, 4)} · {reserved} reserved{capacity}</option>;
+            })}
+          </select>
+        </label>
+      )}
+      {roster.length ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[550px] text-left text-sm">
             <thead><tr className="border-b border-slate-300">
               <th scope="col">Iftar date</th><th scope="col">Sponsor</th><th scope="col">Contact</th>
               <th scope="col">Spots</th><th scope="col">Action</th>
             </tr></thead>
-            <tbody>{bookings.map(booking => (
+            <tbody>{roster.map(booking => (
               <tr className="border-b border-slate-200" key={booking.id}>
                 <td className="py-2 pr-3"><time dateTime={booking.date}>{formatIftarDate(booking.date)}, {booking.date.slice(0, 4)}</time></td>
                 <td className="pr-3">{booking.name}</td>
@@ -119,7 +144,7 @@ export default function RamadanTab() {
             ))}</tbody>
           </table>
         </div>
-      ) : <p>{busy ? "Loading reservations…" : "No reservations yet."}</p>}
+      ) : <p>{busy ? "Loading reservations…" : selected ? "No sponsors for this evening yet." : "No reservations yet."}</p>}
     </section>
   );
 }
