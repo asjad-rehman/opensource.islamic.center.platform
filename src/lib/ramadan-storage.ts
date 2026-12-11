@@ -36,6 +36,6 @@ export async function getIftarAvailability() {
   return (await reservationStore()?.getAvailability(todayAtICH())) ?? [];
 }
 
-export const reserveIftar = (booking: IftarBooking) => requireStore().reserve(booking, todayAtICH());
+export const reserveIftar = (booking: IftarBooking, dates: string[]) => requireStore().reserve(booking, todayAtICH(), dates);
 export const cancelIftar = (id: string) => requireStore().cancel(id);
 export const saveRamadanSchedule = (schedule: RamadanSchedule) => requireStore().setSchedule(schedule, todayAtICH());

@@ -12,14 +12,13 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   // The admin area has its own chrome (src/app/admin/layout.tsx).
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return children;
 
-  return (
-    <LenisProvider>
+  const shell = (
       <div className="min-h-screen flex flex-col bg-background text-foreground">
         <AnnouncementsBanner />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
       </div>
-    </LenisProvider>
   );
+  return pathname === "/ramadan" ? shell : <LenisProvider>{shell}</LenisProvider>;
 }

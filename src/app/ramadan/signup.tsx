@@ -10,20 +10,27 @@ type Availability = { date: string; remaining: number };
 
 export default function Signup({ initialDates }: { initialDates: Availability[] | null }) {
   const [dates, setDates] = useState(initialDates ?? []);
-  const [date, setDate] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
   const [spots, setSpots] = useState(1);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [receipt, setReceipt] = useState<{ date: string; spots: number }>();
+  const [receipt, setReceipt] = useState<{ dates: string[]; spots: number }>();
   const request = useRef<{ id: string; signature: string } | null>(null);
   const sending = useRef(false);
-  const available = dates.find(day => day.date === date)?.remaining ?? 0;
+  const openDates = dates.filter(day => day.remaining > 0).map(day => day.date);
+  const available = selected.length ? Math.min(...dates.filter(day => selected.includes(day.date)).map(day => day.remaining)) : 0;
+  const allSelected = openDates.length === selected.length;
+  function select(next: string[]) {
+    setSelected(next);
+    setSpots(1);
+    setError("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current || spots > available) return;
+    if (sending.current || !selected.length || spots > available) return;
     const fields = new FormData(event.currentTarget);
-    const details = { date, spots, name: fields.get("name"), contact: fields.get("contact") };
+    const details = { dates: [...selected].sort(), spots, name: fields.get("name"), contact: fields.get("contact") };
     const signature = JSON.stringify(details);
     if (request.current?.signature !== signature) {
       request.current = { id: crypto.randomUUID(), signature };
@@ -40,15 +47,15 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
       if (!response.ok) {
         if (Array.isArray(data.dates)) {
           setDates(data.dates);
-          setDate("");
+          setSelected([]);
           setSpots(1);
         }
         setError(data.error);
         return;
       }
-      setDates(previous => previous.map(day => day.date === date
+      setDates(previous => previous.map(day => selected.includes(day.date)
         ? { ...day, remaining: Math.max(0, day.remaining - spots) } : day));
-      setReceipt({ date, spots });
+      setReceipt({ dates: details.dates, spots });
     } catch {
       setError("We couldn't confirm the reservation. Please retry with the same details.");
     } finally {
@@ -63,16 +70,22 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
         <div className={styles.eyebrow}><CalendarDays size={18} aria-hidden /> Iftar calendar</div>
         <h2 id="iftar-signup">Choose an evening</h2>
         {dates.length > 0 ? (
+          <>
+          {openDates.length > 0 && <button className={styles.selectAll} type="button" disabled={pending || Boolean(receipt)}
+            onClick={() => select(allSelected ? [] : openDates)}>
+            {allSelected ? "Clear selection" : "Select all available evenings"}
+          </button>}
           <div className={styles.calendar} role="group" aria-label="Iftar dates">
             {dates.map(day => (
-              <button key={day.date} type="button" aria-pressed={date === day.date}
+              <button key={day.date} type="button" aria-pressed={selected.includes(day.date)}
                 disabled={!day.remaining || pending || Boolean(receipt)}
-                onClick={() => { setDate(day.date); setSpots(1); setError(""); }}>
+                onClick={() => select(selected.includes(day.date) ? selected.filter(date => date !== day.date) : [...selected, day.date])}>
                 <strong>{formatIftarDate(day.date)}</strong>
                 <span>{day.remaining ? `${day.remaining} ${day.remaining === 1 ? "spot" : "spots"} left` : "Fully booked"}</span>
               </button>
             ))}
           </div>
+          </>
         ) : (
           <p>{initialDates === null ? "Availability is temporarily unavailable." : "There are no upcoming dates open for sponsorship right now."} <Link href="/contact">Contact ICH</Link> for details.</p>
         )}
@@ -82,20 +95,21 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
           <div role="status">
             <Check size={30} aria-hidden />
             <h3>Thank you for sponsoring.</h3>
-            <p>{receipt.spots} {receipt.spots === 1 ? "spot reserved" : "spots reserved"} for {formatIftarDate(receipt.date)}. ICH will use the contact details you provided to coordinate the meal.</p>
+            <p>{receipt.spots} {receipt.spots === 1 ? "spot reserved" : "spots reserved"} per evening across {receipt.dates.length} {receipt.dates.length === 1 ? "evening" : "evenings"}. ICH will use the contact details you provided to coordinate the meal.</p>
+            <p>{receipt.dates.map(formatIftarDate).join(" · ")}</p>
             <button className={styles.secondary} type="button" onClick={() => {
               request.current = null;
               setReceipt(undefined);
-              setDate("");
+              setSelected([]);
               setSpots(1);
             }}>Book another evening</button>
           </div>
         ) : (
           <form onSubmit={submit}>
             <h3>Your sponsorship</h3>
-            <p>{date ? formatIftarDate(date) : "Select a date to see available spots."}</p>
+            <p>{selected.length ? `${selected.length} ${selected.length === 1 ? "evening" : "evenings"} selected` : "Select at least one evening."}</p>
             <fieldset disabled={pending || !available}>
-              <label>Sponsorship spots
+              <label>Spots per evening
                 <select value={spots} onChange={event => setSpots(Number(event.target.value))}>
                   {Array.from({ length: Math.max(1, available) }, (_, index) => index + 1)
                     .map(count => <option key={count} value={count}>{count}</option>)}

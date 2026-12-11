@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { MapPin, MoonStar } from "lucide-react";
 import { getIftarAvailability } from "@/lib/ramadan-storage";
 import Signup from "./signup";
@@ -16,17 +15,16 @@ export const metadata: Metadata = {
 export default async function RamadanPage() {
   const dates = await getIftarAvailability().catch(() => null);
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.hero}>
-        <Image className={styles.photo} src="/ich.jpeg" alt="" fill sizes="100vw" preload />
         <div className={styles.heroContent}>
           <p className={styles.eyebrow}><MoonStar size={19} aria-hidden /> Ramadan at ICH</p>
-          <h1>Sponsor a<br />community iftar</h1>
-          <p>Help feed our Hattiesburg community this Ramadan. Share a sponsorship with others or reserve several spots on the same evening.</p>
+          <h1>Sponsor a community iftar</h1>
+          <p>Help feed our Hattiesburg community this Ramadan. Choose one or more evenings to sponsor. ICH will contact you to coordinate the meal.</p>
           <p className={styles.location}><MapPin size={17} aria-hidden /> 211 N 25th Avenue, Hattiesburg</p>
         </div>
       </header>
       <Signup initialDates={dates} />
-    </main>
+    </div>
   );
 }
