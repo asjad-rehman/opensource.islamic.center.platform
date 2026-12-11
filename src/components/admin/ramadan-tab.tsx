@@ -20,6 +20,7 @@ export default function RamadanTab() {
   const [schedule, setSchedule] = useState(emptySchedule);
   const [bookings, setBookings] = useState<IftarBooking[]>([]);
   const [published, setPublished] = useState<RamadanSchedule>();
+  const [cancelTarget, setCancelTarget] = useState<IftarBooking>();
   const [evening, setEvening] = useState("");
   const nights = published ? iftarDates(published) : [];
   const dates = [...new Set([...nights, ...bookings.map(booking => booking.date)])].sort();
@@ -63,6 +64,7 @@ export default function RamadanTab() {
       }
       setMessage(success);
       apply(await fetchRamadanAdmin());
+      setCancelTarget(undefined);
     } catch {
       setError("Could not refresh the dashboard. Reload before making another change.");
     } finally {
@@ -121,25 +123,40 @@ export default function RamadanTab() {
           </select>
         </label>
       )}
+      {cancelTarget && (
+        <section className="my-4 rounded border border-red-300 bg-red-50 p-4" aria-label="Confirm cancellation">
+          <p className="font-semibold">{cancelTarget.name} · {formatIftarDate(cancelTarget.date)}</p>
+          <p className="mt-1 text-sm">Cancellation makes the reserved spots available again.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} className="rounded bg-red-800 px-3 py-2 text-white"
+              onClick={() => void mutate(`${endpoint}?id=${cancelTarget.id}`, { method: "DELETE" }, "Evening canceled.")}>Cancel this evening</button>
+            {cancelTarget.id.length > 36 && bookings.filter(booking => booking.id.slice(0, 36) === cancelTarget.id.slice(0, 36)).length > 1 && (
+              <button type="button" disabled={busy} className="rounded border border-red-800 px-3 py-2 text-red-800"
+                onClick={() => void mutate(`${endpoint}?id=${cancelTarget.id}&scope=batch`, { method: "DELETE" }, "All evenings in this reservation canceled.")}>Cancel all evenings in this reservation</button>
+            )}
+            <button type="button" disabled={busy} className="rounded border border-slate-400 px-3 py-2"
+              onClick={() => setCancelTarget(undefined)}>Keep reservation</button>
+          </div>
+        </section>
+      )}
       {roster.length ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[550px] text-left text-sm">
             <thead><tr className="border-b border-slate-300">
-              <th scope="col">Iftar date</th><th scope="col">Sponsor</th><th scope="col">Contact</th>
+              <th scope="col">Iftar date</th><th scope="col">Sponsor</th><th scope="col">Phone / prior contact</th>
               <th scope="col">Spots</th><th scope="col">Action</th>
             </tr></thead>
             <tbody>{roster.map(booking => (
               <tr className="border-b border-slate-200" key={booking.id}>
                 <td className="py-2 pr-3"><time dateTime={booking.date}>{formatIftarDate(booking.date)}, {booking.date.slice(0, 4)}</time></td>
                 <td className="pr-3">{booking.name}</td>
-                <td className="pr-3">{booking.contact}</td>
+                <td className="pr-3">{/^[+0-9(). -]+$/.test(booking.contact)
+                  ? <a className="underline" href={`tel:${booking.contact.replace(/[^+0-9]/g, "")}`}>{booking.contact}</a>
+                  : booking.contact}</td>
                 <td className="pr-3">{booking.spots}</td>
-                <td><button type="button" className="min-h-11 text-red-800 underline" disabled={busy}
+                <td><button type="button" className="my-1 min-h-11 rounded border border-red-300 px-3 text-red-800 hover:bg-red-50" disabled={busy}
                   aria-label={`Cancel reservation for ${booking.name} on ${formatIftarDate(booking.date)}`}
-                  onClick={() => {
-                    if (!window.confirm("Cancel this reservation and release its spots?")) return;
-                    void mutate(`${endpoint}?id=${booking.id}`, { method: "DELETE" }, "Reservation canceled.");
-                  }}>Cancel</button></td>
+                  onClick={() => setCancelTarget(booking)}>Cancel reservation</button></td>
               </tr>
             ))}</tbody>
           </table>

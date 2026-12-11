@@ -66,12 +66,15 @@ export class RamadanReservations extends DurableObject {
     });
   }
 
-  cancel(id: string) {
+  cancel(id: string, allEvenings = false) {
     return this.ctx.storage.transactionSync(() => {
       const state = this.read();
       if (state.bookings[id] === undefined) return "missing";
+      const batch = id.slice(0, 36);
+      const batchDates = allEvenings ? state.batches?.[batch] : undefined;
+      const ids = batchDates ? batchDates.split(",").map(date => `${batch}-${date}`) : [id];
       // Keep the ID to prevent a retry from recreating a canceled reservation.
-      state.bookings[id] = false;
+      for (const reservationId of ids) state.bookings[reservationId] = false;
       this.ctx.storage.kv.put("reservations", state);
       return "ok";
     });

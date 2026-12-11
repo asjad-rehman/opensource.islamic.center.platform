@@ -39,7 +39,7 @@ export async function DELETE(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id");
   if (!id || !/^[a-f0-9-]{36}(?:-\d{4}-\d{2}-\d{2})?$/.test(id)) return Response.json({ error: "Invalid reservation." }, { status: 400 });
   try {
-    return await cancelIftar(id) === "ok" ? Response.json({ success: true })
+    return await cancelIftar(id, req.nextUrl.searchParams.get("scope") === "batch") === "ok" ? Response.json({ success: true })
       : Response.json({ error: "Reservation not found." }, { status: 404 });
   } catch {
     return unavailable();
