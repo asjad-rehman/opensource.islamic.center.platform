@@ -68,7 +68,7 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
     <section className={styles.booking} aria-labelledby="iftar-signup">
       <div>
         <div className={styles.eyebrow}><CalendarDays size={18} aria-hidden /> Iftar calendar</div>
-        <h2 id="iftar-signup">Choose an evening</h2>
+        <h2 id="iftar-signup">Choose your evenings</h2>
         {dates.length > 0 ? (
           <>
           {openDates.length > 0 && <button className={styles.selectAll} type="button" disabled={pending || Boolean(receipt)}
@@ -90,7 +90,7 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
           <p>{initialDates === null ? "Availability is temporarily unavailable." : "There are no upcoming dates open for sponsorship right now."} <Link href="/contact">Contact ICH</Link> for details.</p>
         )}
       </div>
-      <div className={styles.card}>
+      {(dates.length > 0 || receipt || error) && <div className={styles.card}>
         {receipt ? (
           <div role="status">
             <Check size={30} aria-hidden />
@@ -108,6 +108,10 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
           <form onSubmit={submit}>
             <h3>Your sponsorship</h3>
             <p>{selected.length ? `${selected.length} ${selected.length === 1 ? "evening" : "evenings"} selected` : "Select at least one evening."}</p>
+            {selected.length > 0 && <p className={styles.summary}>
+              {selected.slice().sort().map(formatIftarDate).join(" · ")}<br />
+              <strong>{spots * selected.length} total {spots * selected.length === 1 ? "spot" : "spots"}</strong>
+            </p>}
             <fieldset disabled={pending || !available}>
               <label>Spots per evening
                 <select value={spots} onChange={event => setSpots(Number(event.target.value))}>
@@ -116,14 +120,14 @@ export default function Signup({ initialDates }: { initialDates: Availability[] 
                 </select>
               </label>
               <label>Full name<input name="name" autoComplete="name" maxLength={100} required /></label>
-              <label>Email or phone<input name="contact" maxLength={160} required /></label>
-              <small>Only ICH staff can see your contact details. Staff will reach out to coordinate the meal.</small>
+              <label>Phone number<input name="contact" type="tel" autoComplete="tel" maxLength={32} placeholder="(601) 555-0123" required /></label>
+              <small>ICH staff will use your phone number to coordinate the meal.</small>
               <button className={styles.submit} type="submit">{pending ? "Reserving…" : "Reserve sponsorship"} <ArrowRight size={18} aria-hidden /></button>
             </fieldset>
             {error && <p className={styles.error} role="alert">{error}</p>}
           </form>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

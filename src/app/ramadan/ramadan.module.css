@@ -118,3 +118,6 @@
 
 .selectAll { color: var(--primary); min-height: 44px; margin-bottom: 12px; font-weight: 650; text-decoration: underline; }
 .selectAll:disabled { opacity: .6; }
+
+.summary { background: var(--card); border-radius: var(--radius); padding: 10px 12px; margin-top: 10px; font-size: .88rem; }
+.submit:disabled { opacity: .65; }

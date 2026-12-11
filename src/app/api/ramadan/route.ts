@@ -8,12 +8,11 @@ export async function POST(req: NextRequest) {
   const dates: unknown[] = Array.isArray(body?.dates) ? body.dates : [body?.date];
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const contact = typeof body?.contact === "string" ? body.contact.trim() : "";
-  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
-  const phone = /^[+0-9().\s-]+$/.test(contact) && contact.replace(/\D/g, "").length >= 7;
-  if (!name || name.length > 100 || contact.length > 160 || !(email || phone)
+  const phone = /^\+?[0-9(). -]+$/.test(contact) && /^\d{7,15}$/.test(contact.replace(/\D/g, ""));
+  if (!name || name.length > 100 || contact.length > 32 || !phone
     || dates.length < 1 || dates.length > 30 || !dates.every(validDate) || new Set(dates).size !== dates.length || !validSpots(body?.spots)
     || typeof body?.id !== "string" || !/^[a-f0-9-]{36}$/.test(body.id)) {
-    return Response.json({ error: "Enter a name, valid email or phone, and a date and number of spots." }, { status: 400 });
+    return Response.json({ error: "Enter a name, a valid phone number, and a date and number of spots." }, { status: 400 });
   }
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
