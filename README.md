@@ -359,10 +359,14 @@ The public `/ramadan` page shows only date and remaining capacity. Sponsors can
 reserve several spots for one evening and can book again for other evenings.
 The signup reserves food sponsorship spots. It does not process payments.
 
-Production needs the existing Upstash Redis or Vercel KV REST credentials, or
-a dedicated Upstash database via `RAMADAN_REDIS_REST_URL` and
-`RAMADAN_REDIS_REST_TOKEN`. Use a separate database for previews. A Redis
-transaction checks capacity and stores the reservation together, with a
-request ID to protect against duplicate submissions on retry. Bookings stay in
-Redis and are never committed to GitHub. GitHub Actions are not involved in
-the signup. Configure backups at the Redis provider before opening bookings.
+The production Cloudflare Worker binds `RAMADAN_RESERVATIONS` to a private
+Durable Object. Its key-value storage commits the capacity check and booking
+in one transaction. Sponsor details stay inside the Worker and its storage.
+The existing public and staff endpoints work without Upstash credentials.
+Bookings remain closed until staff explicitly publish a schedule.
+
+Cloudflare Workers Builds runs `npm run build`, then `npx wrangler deploy`.
+The custom Wrangler build assembles the OpenNext bundle from the existing
+Next.js build and applies the Durable Object migration on the first deploy.
+To test with local Durable Object storage, run `npm run build` followed by
+`npx wrangler dev`. Plain `next dev` keeps signup closed.

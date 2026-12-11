@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ichattiesburg",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "keep_vars": true,
+  "workers_dev": true,
+  "routes": [{ "pattern": "www.ichattiesburg.org", "custom_domain": true }],
+  "build": { "command": "npx --no-install opennextjs-cloudflare build --skipNextBuild" },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ichattiesburg" }],
+  "durable_objects": {
+    "bindings": [{ "name": "RAMADAN_RESERVATIONS", "class_name": "RamadanReservations" }]
+  },
+  "migrations": [{ "tag": "ramadan-reservations-v1", "new_sqlite_classes": ["RamadanReservations"] }],
+  "observability": { "enabled": true }
+}
