@@ -3,6 +3,7 @@ import { iftarDates, type IftarBooking, type RamadanSchedule } from "../src/lib/
 
 type State = {
   schedule?: RamadanSchedule;
+  batches?: Record<string, string>;
   bookings: Record<string, IftarBooking | false>;
 };
 
@@ -33,24 +34,33 @@ export class RamadanReservations extends DurableObject {
     }));
   }
 
-  reserve(booking: IftarBooking, today: string) {
+  reserve(booking: IftarBooking, today: string, dates: string[] = [booking.date]) {
     return this.ctx.storage.transactionSync(() => {
       const state = this.read();
-      const previous = state.bookings[booking.id];
-      if (previous !== undefined) {
-        return previous && previous.date === booking.date && previous.spots === booking.spots
-          && previous.name === booking.name && previous.contact === booking.contact ? "ok" : "conflict";
+      const dateKey = [...dates].sort().join(",");
+      const previousBatch = state.batches?.[booking.id];
+      if ((previousBatch && previousBatch !== dateKey) ||
+          (dates.length > 1 && state.bookings[booking.id] !== undefined)) return "conflict";
+      const reservations = dates.map(date => ({
+        ...booking, date, id: dates.length === 1 ? booking.id : `${booking.id}-${date}`,
+      }));
+      const existing = reservations.map(item => state.bookings[item.id]);
+      if (existing.some(item => item !== undefined)) {
+        return existing.every((item, index) => item && item.date === reservations[index].date &&
+          item.spots === booking.spots && item.name === booking.name && item.contact === booking.contact)
+          ? "ok" : "conflict";
       }
       const { schedule } = state;
-      if (!schedule?.open || booking.date < today || !iftarDates(schedule).includes(booking.date)) return "closed";
+      if (!schedule?.open || dates.some(date => date < today || !iftarDates(schedule).includes(date))) return "closed";
 
-      let used = 0;
+      const used = new Map<string, number>();
       for (const existing of Object.values(state.bookings)) {
-        if (existing && existing.date === booking.date) used += existing.spots;
+        if (existing) used.set(existing.date, (used.get(existing.date) ?? 0) + existing.spots);
       }
-      if (used + booking.spots > schedule.capacity) return "full";
+      if (dates.some(date => (used.get(date) ?? 0) + booking.spots > schedule.capacity)) return "full";
 
-      state.bookings[booking.id] = booking;
+      if (dates.length > 1) (state.batches ??= {})[booking.id] = dateKey;
+      for (const item of reservations) state.bookings[item.id] = item;
       this.ctx.storage.kv.put("reservations", state);
       return "ok";
     });
