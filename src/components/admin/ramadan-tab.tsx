@@ -18,6 +18,7 @@ async function fetchRamadanAdmin(): Promise<{
 
 export default function RamadanTab() {
   const [schedule, setSchedule] = useState(emptySchedule);
+  const taraweeh = schedule.taraweeh ?? [];
   const [bookings, setBookings] = useState<IftarBooking[]>([]);
   const [published, setPublished] = useState<RamadanSchedule>();
   const [cancelTarget, setCancelTarget] = useState<IftarBooking>();
@@ -80,7 +81,7 @@ export default function RamadanTab() {
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">Ramadan iftar sponsorship</h2>
+        <h2 className="text-2xl font-semibold">Ramadan schedule and sponsorship</h2>
         <Link className="underline" href="/ramadan">View public signup</Link>
       </div>
       {!configured && !busy && !error && <p className="mb-4">Connect the Cloudflare Ramadan reservations binding to configure and publish the signup.</p>}
@@ -103,6 +104,23 @@ export default function RamadanTab() {
               onChange={event => setSchedule({ ...schedule, open: event.target.checked })} />
             Accept public bookings
           </label>
+          <div className="grid gap-3 sm:col-span-3">
+            <h3 className="text-lg font-semibold">Public Taraweeh roster</h3>
+            {taraweeh.map((entry, index) => (
+              <div key={index} className="grid gap-2 rounded border border-slate-200 p-3 sm:grid-cols-2">
+                <label>Date<input className="block w-full rounded border p-2" type="date" required value={entry.date}
+                  onChange={event => setSchedule({ ...schedule, taraweeh: taraweeh.map((row, i) => i === index ? { ...row, date: event.target.value } : row) })} /></label>
+                <label>Start time<input className="block w-full rounded border p-2" type="time" required value={entry.time}
+                  onChange={event => setSchedule({ ...schedule, taraweeh: taraweeh.map((row, i) => i === index ? { ...row, time: event.target.value } : row) })} /></label>
+                <label>Reciter(s)<input className="block w-full rounded border p-2" required maxLength={100} value={entry.reciter}
+                  onChange={event => setSchedule({ ...schedule, taraweeh: taraweeh.map((row, i) => i === index ? { ...row, reciter: event.target.value } : row) })} /></label>
+                <button type="button" className="self-end rounded border border-red-300 px-3 py-2 text-red-800"
+                  onClick={() => setSchedule({ ...schedule, taraweeh: taraweeh.filter((_, i) => i !== index) })}>Remove evening</button>
+              </div>
+            ))}
+            <button type="button" disabled={taraweeh.length >= 30} className="justify-self-start rounded border px-3 py-2"
+              onClick={() => setSchedule({ ...schedule, taraweeh: [...taraweeh, { date: "", time: "", reciter: "" }] })}>Add Taraweeh evening</button>
+          </div>
           <button className="rounded bg-teal-900 px-4 py-2 text-white disabled:opacity-60" type="submit">Save schedule</button>
         </fieldset>
       </form>

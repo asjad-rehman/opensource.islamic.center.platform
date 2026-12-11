@@ -32,6 +32,10 @@ export async function getRamadanAdmin() {
   return store ? store.getAdmin() : { configured: false, bookings: [] };
 }
 
+export async function getPublicRamadan() {
+  return (await reservationStore()?.getPublic(todayAtICH())) ?? { dates: [], taraweeh: [] };
+}
+
 export async function getIftarAvailability() {
   return (await reservationStore()?.getAvailability(todayAtICH())) ?? [];
 }
