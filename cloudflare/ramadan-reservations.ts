@@ -22,16 +22,22 @@ export class RamadanReservations extends DurableObject {
     };
   }
 
-  getAvailability(today: string) {
+  getPublic(today: string) {
     const { schedule, bookings } = this.read();
-    if (!schedule?.open) return [];
+    const taraweeh = (schedule?.taraweeh ?? []).filter(entry => entry.date >= today);
+    if (!schedule?.open) return { taraweeh, dates: [] };
     const counts = new Map<string, number>();
     for (const booking of Object.values(bookings)) {
       if (booking) counts.set(booking.date, (counts.get(booking.date) ?? 0) + booking.spots);
     }
-    return iftarDates(schedule).filter(date => date >= today).map(date => ({
+    const dates = iftarDates(schedule).filter(date => date >= today).map(date => ({
       date, remaining: schedule.capacity - (counts.get(date) ?? 0),
     }));
+    return { taraweeh, dates };
+  }
+
+  getAvailability(today: string) {
+    return this.getPublic(today).dates;
   }
 
   reserve(booking: IftarBooking, today: string, dates: string[] = [booking.date]) {
@@ -91,7 +97,7 @@ export class RamadanReservations extends DurableObject {
         if (!allowed.has(booking.date) || count > schedule.capacity) return "conflict";
         used.set(booking.date, count);
       }
-      state.schedule = schedule;
+      state.schedule = { ...schedule, taraweeh: schedule.taraweeh ?? state.schedule?.taraweeh };
       this.ctx.storage.kv.put("reservations", state);
       return "ok";
     });

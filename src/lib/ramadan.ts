@@ -1,8 +1,15 @@
+export interface TaraweehEntry {
+  date: string;
+  reciter: string;
+  time: string;
+}
+
 export interface RamadanSchedule {
   start: string;
   nights: number;
   capacity: number;
   open: boolean;
+  taraweeh?: TaraweehEntry[];
 }
 
 export interface IftarBooking {

@@ -121,3 +121,22 @@
 
 .summary { background: var(--card); border-radius: var(--radius); padding: 10px 12px; margin-top: 10px; font-size: .88rem; }
 .submit:disabled { opacity: .65; }
+
+.heroContent p[lang="ar"] { width: fit-content; color: #e9c985; font-size: 1.85rem; margin-top: 24px; }
+.heroLinks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.heroLinks a { padding: 10px 16px; border: 1px solid #ffffff73; border-radius: var(--radius); font-weight: 650; }
+.heroLinks a:first-child { background: #e9c985; border-color: #e9c985; color: var(--primary-dark); }
+.hub { max-width: 1180px; margin: auto; padding: clamp(26px, 5vw, 58px) 24px; }
+.hub h2 { font: 700 clamp(2.4rem, 5vw, 3.8rem)/1 var(--font-cormorant), Georgia, serif; margin: 10px 0 20px; }
+.hub .eyebrow, .activityGrid svg { color: var(--primary); }
+.hub, .booking h2 { scroll-margin-top: 100px; }
+.textLink { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: underline; margin: 16px 22px 0 0; font-weight: 650; }
+.roster { border: 1px solid var(--border); border-radius: var(--radius); background: white; }
+.roster li { display: grid; grid-template-columns: minmax(85px, .75fr) minmax(0, 2fr) auto; align-items: baseline; gap: 12px; padding: 12px 16px; }
+.roster li + li { border-top: 1px solid var(--border); }
+.roster time { font-size: .875rem; color: var(--muted-foreground); }
+.activityGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; }
+.activityGrid article { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.activityGrid h3 { margin-top: 10px; font-weight: 700; }
+.activityGrid p, .activityGrid a { display: block; margin-top: 8px; font-size: .9rem; }
+.activityGrid a { color: var(--primary); text-decoration: underline; }
