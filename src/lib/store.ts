@@ -111,9 +111,9 @@ function makeCollection<T extends { id: string }>(name: string, seed: T[]) {
   }
 
   async function save(items: T[]): Promise<void> {
+    await remoteWrite<T[]>(name, items);
     _mem = items;
     _memExpiry = Date.now() + 10000;
-    await remoteWrite<T[]>(name, items);
   }
 
   return { get, save };

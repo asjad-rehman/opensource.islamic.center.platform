@@ -7,13 +7,14 @@
   "keep_vars": true,
   "workers_dev": true,
   "routes": [{ "pattern": "www.ichattiesburg.org", "custom_domain": true }],
-  "build": { "command": "npx --no-install opennextjs-cloudflare build --skipNextBuild" },
+  "version_metadata": { "binding": "VERSION" },
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "SITE_CONTENT", "bucket_name": "ichattiesburg-site-content" }],
   "images": { "binding": "IMAGES" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ichattiesburg" }],
   "durable_objects": {
-    "bindings": [{ "name": "RAMADAN_RESERVATIONS", "class_name": "RamadanReservations" }]
+    "bindings": [{ "name": "RAMADAN_RESERVATIONS", "class_name": "RamadanReservations" }, { "name": "RATE_WINDOWS", "class_name": "RateWindow" }]
   },
-  "migrations": [{ "tag": "ramadan-reservations-v1", "new_sqlite_classes": ["RamadanReservations"] }],
+  "migrations": [{ "tag": "ramadan-reservations-v1", "new_sqlite_classes": ["RamadanReservations"] }, { "tag": "rate-window-v1", "new_sqlite_classes": ["RateWindow"] }],
   "observability": { "enabled": true }
 }
